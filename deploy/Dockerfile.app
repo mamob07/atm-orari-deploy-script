@@ -13,6 +13,9 @@ RUN apk add --no-cache \
 # Installa e abilita corepack/pnpm (versione compatibile con package.json)
 RUN npm install -g corepack && corepack enable pnpm && corepack prepare pnpm@10 --activate
 
+# Installa dipendenze database per config produzione
+RUN pnpm add @payloadcms/db-postgres pg
+
 WORKDIR /app
 
 # ============================================================
