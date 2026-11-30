@@ -1,0 +1,130 @@
+version: '3.8'
+
+services:
+  # ============================================================
+  # DATABASE: PostgreSQL per Payload CMS
+  # ============================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: atm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-atm_db}
+      POSTGRES_USER: ${POSTGRES_USER:-atm_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-atm_user} -d ${POSTGRES_DB:-atm_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - atm-network
+
+  # ============================================================
+  # PAYLOAD CMS + NEXT.JS (single container, @payloadcms/next)
+  # ============================================================
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.app
+    container_name: atm-app
+    restart: unless-stopped
+    environment:
+      # Database
+      DATABASE_URI: postgres://${POSTGRES_USER:-atm_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-atm_db}?schema=public
+
+      # Payload
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+      PAYLOAD_PUBLIC_SERVER_URL: https://${DOMAIN}
+      PAYLOAD_CONFIG: src/payload.config.ts
+
+      # Next.js
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
+
+      # ATM Proxy
+      ATMPROXY_URL: http://atm-proxy:8000
+
+      # Altro (sostituisci valori Figma Make)
+      FIGMA_PUBLIC_URL: https://${DOMAIN}
+      FIGMA_SITE_NAME: "Orari ATM in Tempo Reale"
+      FIGMA_SITE_DESCRIPTION: "Orari e arrivi in tempo reale per ATM Milano"
+    expose:
+      - "3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      atm-proxy:
+        condition: service_started
+    networks:
+      - atm-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ============================================================
+  # ATM PROXY (Python + curl_cffi) - Già funzionante
+  # ============================================================
+  atm-proxy:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.proxy
+    container_name: atm-proxy
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+    expose:
+      - "8000"
+    networks:
+      - atm-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ============================================================
+  # REVERSE PROXY: NGINX + CERTBOT (HTTPS Let's Encrypt)
+  # ============================================================
+  nginx:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.nginx
+    container_name: atm-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certbot_www:/var/www/certbot
+      - letsencrypt:/etc/letsencrypt
+    environment:
+      - DOMAIN=${DOMAIN}
+      - CERTBOT_EMAIL=${CERTBOT_EMAIL}
+    depends_on:
+      - app
+      - atm-proxy
+    networks:
+      - atm-network
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  atm-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  certbot_www:
+  letsencrypt:
