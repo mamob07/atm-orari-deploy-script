@@ -3,12 +3,13 @@
 # ============================================================
 FROM node:26-alpine AS base
 
-# Installa dipendenze sistema necessarie
+# Installa dipendenze sistema necessarie (incluso corepack)
 RUN apk add --no-cache \
     libc6-compat \
     python3 \
     make \
     g++ \
+    corepack \
     && corepack enable pnpm
 
 WORKDIR /app
