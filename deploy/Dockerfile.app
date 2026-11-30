@@ -40,11 +40,14 @@ ENV DATABASE_URI=${DATABASE_URI}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# Installa dipendenze mancanti per config produzione
+RUN pnpm add @payloadcms/db-postgres pg @payloadcms/storage-s3 @aws-sdk/client-s3
+
 # Usa config produzione (non Figma) per build standalone
 COPY deploy/payload.config.production.ts ./src/payload.config.ts
 
 # Genera tipi Payload (necessario per build)
-RUN pnpm payload generate:types
+RUN DATABASE_URI="${DATABASE_URI}" pnpm payload generate:types
 
 # Build Next.js con output standalone
 ENV NEXT_TELEMETRY_DISABLED=1
