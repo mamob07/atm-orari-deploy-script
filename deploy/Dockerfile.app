@@ -10,8 +10,8 @@ RUN apk add --no-cache \
     make \
     g++
 
-# Installa e abilita corepack/pnpm
-RUN npm install -g corepack && corepack enable pnpm
+# Installa e abilita corepack/pnpm (versione compatibile con package.json)
+RUN npm install -g corepack && corepack enable pnpm && corepack prepare pnpm@10 --activate
 
 WORKDIR /app
 
