@@ -13,9 +13,6 @@ RUN apk add --no-cache \
 # Installa e abilita corepack/pnpm (versione compatibile con package.json)
 RUN npm install -g corepack && corepack enable pnpm && corepack prepare pnpm@10 --activate
 
-# Installa dipendenze per config produzione (database + storage)
-RUN pnpm add @payloadcms/db-postgres pg @payloadcms/storage-s3 @aws-sdk/client-s3
-
 WORKDIR /app
 
 # ============================================================
@@ -29,6 +26,9 @@ COPY .figma/ .figma/
 # Installa dipendenze (inclusi dev per build)
 RUN pnpm install --frozen-lockfile --prod=false
 
+# Installa dipendenze per config produzione (con versioni compatibili Payload 4.0.0-beta.11)
+RUN pnpm add @payloadcms/db-postgres@4.0.0-beta.11 pg @payloadcms/storage-s3@4.0.0-beta.11 @aws-sdk/client-s3
+
 # ============================================================
 # STAGE 2: Generate Payload types & build
 # ============================================================
@@ -39,9 +39,6 @@ ENV DATABASE_URI=${DATABASE_URI}
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# Installa dipendenze mancanti per config produzione
-RUN pnpm add @payloadcms/db-postgres pg @payloadcms/storage-s3 @aws-sdk/client-s3
 
 # Usa config produzione (non Figma) per build standalone
 COPY deploy/payload.config.production.ts ./src/payload.config.ts
