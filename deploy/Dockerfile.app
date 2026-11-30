@@ -34,6 +34,9 @@ RUN pnpm install --frozen-lockfile --prod=false
 # ============================================================
 FROM base AS builder
 
+ARG DATABASE_URI
+ENV DATABASE_URI=${DATABASE_URI}
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 

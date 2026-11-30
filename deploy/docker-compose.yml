@@ -29,6 +29,8 @@ services:
     build:
       context: .
       dockerfile: deploy/Dockerfile.app
+      args:
+        DATABASE_URI: postgres://${POSTGRES_USER:-atm_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-atm_db}?schema=public
     container_name: atm-app
     restart: unless-stopped
     environment:
