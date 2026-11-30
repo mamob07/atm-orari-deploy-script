@@ -34,6 +34,9 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# Usa config produzione (non Figma) per build standalone
+COPY deploy/payload.config.production.ts ./src/payload.config.ts
+
 # Genera tipi Payload (necessario per build)
 RUN pnpm payload generate:types
 
