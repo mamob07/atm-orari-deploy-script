@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================
-# Entrypoint per nginx + certbot
-# Sostituisce variabili, ottiene certificati, avvia nginx
+# Entrypoint per nginx + certbot (struttura sites-available/enabled)
+# Sostituisce variabili, crea site config, ottiene certificati, avvia nginx
 # ============================================================
 
 set -euo pipefail
@@ -10,28 +10,48 @@ set -euo pipefail
 : "${DOMAIN:?DOMAIN non impostato}"
 : "${CERTBOT_EMAIL:?CERTBOT_EMAIL non impostato}"
 
-echo "=== NGINX + CERTBOT ENTRYPOINT ==="
+echo "=== NGINX + CERTBOT ENTRYPOINT (sites-available/enabled) ==="
 echo "Dominio: $DOMAIN"
 echo "Email: $CERTBOT_EMAIL"
 
-# 1. Sostituisci variabili nel template nginx
-echo "Configurazione nginx..."
-envsubst '${DOMAIN}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+# 1. Crea directory necessarie
+mkdir -p /etc/nginx/sites-available /etc/nginx/sites-enabled /var/www/certbot /etc/letsencrypt
 
-# Verifica sintassi
+# 2. Sostituisci variabili nel template site config
+echo "Configurazione site virtual host..."
+envsubst '${DOMAIN}' < /etc/nginx/atm-site.conf.template > /etc/nginx/sites-available/atm-site.conf
+
+# 3. Linka in sites-enabled (se non esiste)
+if [ ! -L /etc/nginx/sites-enabled/atm-site.conf ]; then
+    ln -sf /etc/nginx/sites-available/atm-site.conf /etc/nginx/sites-enabled/atm-site.conf
+    echo "Link creato: sites-enabled/atm-site.conf -> sites-available/atm-site.conf"
+fi
+
+# 4. Disabilita default site se esiste
+if [ -L /etc/nginx/sites-enabled/default ]; then
+    rm -f /etc/nginx/sites-enabled/default
+    echo "Rimosso default site"
+fi
+
+# 5. Copia nginx.conf principale (già pronto con include sites-enabled/*)
+# Già presente da Dockerfile
+
+# 6. Verifica sintassi nginx
+echo "Verifica configurazione nginx..."
 nginx -t
 
-# 2. Avvia nginx in background (solo HTTP per validazione certbot)
+# 7. Avvia nginx in background (solo HTTP per validazione certbot)
 echo "Avvio nginx (HTTP only)..."
 nginx
 
-# 3. Ottieni/rinnova certificato Let's Encrypt
+# 8. Ottieni/rinnova certificato Let's Encrypt
 echo "Richiesta certificato Let's Encrypt per $DOMAIN..."
 
 if [ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
     echo "Primo certificato..."
     certbot certonly \
-        --nginx \
+        --webroot \
+        --webroot-path=/var/www/certbot \
         --non-interactive \
         --agree-tos \
         --email "$CERTBOT_EMAIL" \
@@ -43,17 +63,17 @@ if [ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
         --keep-until-expiring
 else
     echo "Certificato esistente, tentativo rinnovo..."
-    certbot renew --nginx --non-interactive --quiet || true
+    certbot renew --quiet || true
 fi
 
-# 4. Ricarica nginx con configurazione HTTPS completa
+# 9. Ricarica nginx con configurazione HTTPS completa
 echo "Ricarica nginx con HTTPS..."
 nginx -s reload
 
-# 5. Setup rinnovo automatico (cron)
-echo "0 3 * * * certbot renew --nginx --quiet && nginx -s reload" > /etc/crontabs/root
+# 10. Setup rinnovo automatico (cron)
+echo "0 3 * * * certbot renew --webroot --webroot-path=/var/www/certbot --quiet && nginx -s reload" > /etc/crontabs/root
 crond -f -l 8 &
 
-# 6. Mantieni container vivo seguendo log nginx
+# 11. Mantieni container vivo seguendo log nginx
 echo "=== NGINX AVVIATO ==="
 tail -f /var/log/nginx/access.log /var/log/nginx/error.log

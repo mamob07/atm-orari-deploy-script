@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-red-hat), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --color-ink: #030a1f;
+  --color-panel: #071029;
+  --color-raise: #0e1a38;
+  --color-line: #263252;
+  --color-muted: #98a2bd;
+  --color-accent: #f26b24;
+  --color-accent-soft: #ff8d50;
+  --color-warn: #ffd23f;
+  --color-live: #46e39a;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-ink);
+    color: #fff;
+  }
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}

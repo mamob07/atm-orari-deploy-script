@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export NODE_ENV=production
+
+# Writes .next/static/payload-schedules.json so the platform runs scheduled
+# Payload jobs (nightly ATM timetable import).
+FIGMA_EXTRACT_SCHEDULES=true pnpm run build
+[[ -d ".next" ]] || {
+  echo "Expected build output at .next" >&2
+  exit 1
+}
+figma make deploy --build-dir .next

@@ -1,0 +1,11 @@
+{
+  "title": "Orari ATM",
+  "description": "Consulta gli orari reali e teorici dei mezzi ATM di Milano per linea e fermata, e salva i preferiti per trovare subito le corse che ti interessano.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
