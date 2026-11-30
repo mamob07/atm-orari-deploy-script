@@ -14,13 +14,13 @@ RUN apk add --no-cache \
 RUN mkdir -p /var/www/certbot /etc/letsencrypt /etc/nginx/sites-available /etc/nginx/sites-enabled
 
 # Copia configurazione principale nginx (con include sites-enabled/*)
-COPY nginx.conf /etc/nginx/nginx.conf
+COPY deploy/nginx.conf /etc/nginx/nginx.conf
 
 # Copia template site config (verrà processato da entrypoint.sh)
-COPY atm-site.conf /etc/nginx/atm-site.conf.template
+COPY deploy/atm-site.conf /etc/nginx/atm-site.conf.template
 
 # Script entrypoint per sostituire variabili e avviare
-COPY entrypoint.sh /entrypoint.sh
+COPY deploy/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 # Esponi porte

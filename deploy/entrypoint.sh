@@ -33,18 +33,15 @@ if [ -L /etc/nginx/sites-enabled/default ]; then
     echo "Rimosso default site"
 fi
 
-# 5. Copia nginx.conf principale (già pronto con include sites-enabled/*)
-# Già presente da Dockerfile
-
-# 6. Verifica sintassi nginx
+# 5. Verifica sintassi nginx
 echo "Verifica configurazione nginx..."
 nginx -t
 
-# 7. Avvia nginx in background (solo HTTP per validazione certbot)
+# 6. Avvia nginx in background (solo HTTP per validazione certbot)
 echo "Avvio nginx (HTTP only)..."
 nginx
 
-# 8. Ottieni/rinnova certificato Let's Encrypt
+# 7. Ottieni/rinnova certificato Let's Encrypt
 echo "Richiesta certificato Let's Encrypt per $DOMAIN..."
 
 if [ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
@@ -66,14 +63,14 @@ else
     certbot renew --quiet || true
 fi
 
-# 9. Ricarica nginx con configurazione HTTPS completa
+# 8. Ricarica nginx con configurazione HTTPS completa
 echo "Ricarica nginx con HTTPS..."
 nginx -s reload
 
-# 10. Setup rinnovo automatico (cron)
+# 9. Setup rinnovo automatico (cron)
 echo "0 3 * * * certbot renew --webroot --webroot-path=/var/www/certbot --quiet && nginx -s reload" > /etc/crontabs/root
 crond -f -l 8 &
 
-# 11. Mantieni container vivo seguendo log nginx
+# 10. Mantieni container vivo seguendo log nginx
 echo "=== NGINX AVVIATO ==="
 tail -f /var/log/nginx/access.log /var/log/nginx/error.log

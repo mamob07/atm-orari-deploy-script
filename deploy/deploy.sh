@@ -6,7 +6,6 @@
 
 set -euo pipefail
 
-PROJECT_DIR="/home/ubuntu/atm-orari"
 COMPOSE_FILE="docker-compose.yml"
 ENV_FILE=".env"
 
@@ -53,7 +52,7 @@ cmd_first() {
     if curl -sf "https://${DOMAIN}/api/health" > /dev/null; then
         log "✅ Deploy completato! App: https://${DOMAIN}"
         log "🔐 Payload Admin: https://${DOMAIN}/admin"
-        log "📊 ATM Proxy: https://${DOMAIN}/arrivi/12892"
+        log "📊 ATM Proxy: ${ATMPROXY_URL}/arrivi/12892"
     else
         warn "Health check fallito, controlla log: docker compose logs -f nginx"
     fi
@@ -142,7 +141,7 @@ cmd_ssl() {
     case $choice in
         1)
             log "Rinnovo certificato per $DOMAIN..."
-            docker compose exec nginx certbot renew --nginx --quiet
+            docker compose exec nginx certbot renew --webroot --webroot-path=/var/www/certbot --quiet
             docker compose exec nginx nginx -s reload
             log "Fatto"
             ;;
@@ -154,7 +153,7 @@ cmd_ssl() {
             ;;
         3)
             log "Forza rinnovo certificato..."
-            docker compose exec nginx certbot renew --force-renewal --nginx --quiet
+            docker compose exec nginx certbot renew --force-renewal --webroot --webroot-path=/var/www/certbot --quiet
             docker compose exec nginx nginx -s reload
             log "Fatto"
             ;;
@@ -178,7 +177,7 @@ case "${1:-}" in
         echo
         echo "  first    - Primo deploy completo (build + up + SSL)"
         echo "  update   - Aggiornamento codice (git pull + rebuild app)"
-        echo "  logs     - Segui log (opzionale: servizio app|postgres|atm-proxy|nginx)"
+        echo "  logs     - Segui log (opzionale: servizio app|postgres|nginx)"
         echo "  backup   - Backup database (compresso, mantiene 7 giorni)"
         echo "  restore  - Ripristina backup: ./deploy.sh restore file.sql.gz"
         echo "  status   - Stato container, risorse, certificati SSL"

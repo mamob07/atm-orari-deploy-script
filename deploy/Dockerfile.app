@@ -21,7 +21,7 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY .figma/ .figma/
 
-# Installa solo dipendenze produzione
+# Installa dipendenze (inclusi dev per build)
 RUN pnpm install --frozen-lockfile --prod=false
 
 # ============================================================

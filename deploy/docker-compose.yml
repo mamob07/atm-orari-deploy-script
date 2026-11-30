@@ -27,7 +27,7 @@ services:
   # ============================================================
   app:
     build:
-      context: ..
+      context: .
       dockerfile: deploy/Dockerfile.app
     container_name: atm-app
     restart: unless-stopped
@@ -45,8 +45,8 @@ services:
       PORT: 3001
       NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
 
-      # ATM Proxy
-      ATMPROXY_URL: http://atm-proxy:8000
+      # ATM Proxy - ESTERNO (già in funzione su VPS)
+      ATMPROXY_URL: ${ATMPROXY_URL}
 
       # Altro (sostituisci valori Figma Make)
       FIGMA_PUBLIC_URL: https://${DOMAIN}
@@ -57,8 +57,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      atm-proxy:
-        condition: service_started
     networks:
       - atm-network
     healthcheck:
@@ -69,33 +67,11 @@ services:
       start_period: 40s
 
   # ============================================================
-  # ATM PROXY (Python + curl_cffi) - Già funzionante
-  # ============================================================
-  atm-proxy:
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile.proxy
-    container_name: atm-proxy
-    restart: unless-stopped
-    environment:
-      - PYTHONUNBUFFERED=1
-    expose:
-      - "8000"
-    networks:
-      - atm-network
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-
-  # ============================================================
   # REVERSE PROXY: NGINX + CERTBOT (HTTPS Let's Encrypt)
   # ============================================================
   nginx:
     build:
-      context: ..
+      context: .
       dockerfile: deploy/Dockerfile.nginx
     container_name: atm-nginx
     restart: unless-stopped
@@ -110,7 +86,6 @@ services:
       - CERTBOT_EMAIL=${CERTBOT_EMAIL}
     depends_on:
       - app
-      - atm-proxy
     networks:
       - atm-network
     healthcheck:

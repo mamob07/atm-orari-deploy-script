@@ -1,6 +1,8 @@
 # Deploy VPS - Orari ATM in Tempo Reale (NGINX + CERTBOT)
 
-Deploy completo su VPS con Docker: Next.js + Payload CMS + PostgreSQL + ATM Proxy + **NGINX + Let's Encrypt (certbot)**.
+Deploy completo su VPS con Docker: Next.js + Payload CMS + PostgreSQL + **ATM Proxy Esterno** + NGINX + Let's Encrypt (certbot).
+
+> **Nota**: L'ATM Proxy è **già in funzione** su `https://atm-proxy.matteomobilio.eu.org` e viene usato come servizio esterno.
 
 ---
 
@@ -28,22 +30,19 @@ docker compose version
 
 ## 🚀 Deploy Rapido
 
-### 1. Clona e prepara
+### 1. Clona repo e prepara
 
 ```bash
 # Sul VPS
 cd /home/ubuntu
-git clone <your-repo> atm-orari
+git clone https://github.com/mamob07/atm-orari-deploy-script.git atm-orari
 cd atm-orari
-
-# Copia file deploy nella root (necessario per COPY context)
-cp -r deploy/* .
 ```
 
 ### 2. Configura variabili
 
 ```bash
-cp .env.production.template .env
+cp deploy/.env.production.template .env
 nano .env
 ```
 
@@ -61,30 +60,21 @@ DOMAIN=atm.tuodominio.com
 CERTBOT_EMAIL=admin@tuodominio.com
 ```
 
-### 3. Build e avvia
+> **ATMPROXY_URL** è già preimpostato su `https://atm-proxy.matteomobilio.eu.org` (proxy già in funzione)
+
+### 3. Deploy
 
 ```bash
-# Prima build (ci mette 5-10 min)
-docker compose build --no-cache
-
-# Avvia
-docker compose up -d
-
-# Segui log
-docker compose logs -f
+chmod +x deploy/deploy.sh
+./deploy/deploy.sh first
 ```
 
-### 4. Verifica
-
-```bash
-# Health checks
-curl https://tuodominio.com/api/health
-curl https://tuodominio.com/arrivi/12892
-
-# Payload Admin
-open https://tuodominio.com/admin
-# Login con credenziali create al primo accesso
-```
+Cosa succede:
+1. Build immagini app + nginx (~5-10 min)
+2. Avvia container (postgres → app → nginx)
+3. **Nginx ottiene certificato Let's Encrypt automaticamente**
+4. Configura rinnovo automatico (cron 03:00)
+5. Verifica HTTPS su `https://${DOMAIN}/api/health`
 
 ---
 
@@ -93,9 +83,9 @@ open https://tuodominio.com/admin
 | Servizio | Porta Interna | Porta Esterna | Descrizione |
 |----------|---------------|---------------|-------------|
 | **nginx** | 80/443 | 80/443 | Reverse proxy + SSL (certbot) |
-| **app** | 3000 | - | Next.js + Payload CMS |
-| **atm-proxy** | 8000 | - | Proxy Python per API ATM |
+| **app** | 3001 | - | Next.js + Payload CMS |
 | **postgres** | 5432 | - | Database Payload |
+| **atm-proxy** | 8000 | 443 | **ESTERNO** - Già in funzione su atm-proxy.matteomobilio.eu.org |
 
 ---
 
@@ -112,9 +102,7 @@ open https://tuodominio.com/admin
 ```bash
 cd /home/ubuntu/atm-orari
 git pull
-docker compose build --no-cache app
-docker compose up -d app
-docker compose logs -f app
+./deploy/deploy.sh update
 ```
 
 ---
@@ -123,10 +111,10 @@ docker compose logs -f app
 
 ```bash
 # Backup
-docker compose exec postgres pg_dump -U atm_user atm_db > backup_$(date +%F).sql
+./deploy/deploy.sh backup
 
 # Ripristino
-cat backup_2026-11-30.sql | docker compose exec -T postgres psql -U atm_user atm_db
+./deploy/deploy.sh restore /home/ubuntu/backups/atm_backup_2026-11-30_1200.sql.gz
 ```
 
 ---
@@ -144,7 +132,7 @@ sudo swapon /swapfile
 
 ### Certificato SSL non generato
 ```bash
-docker compose logs nginx
+./deploy/deploy.sh logs nginx
 # Verifica:
 # - Porta 80/443 aperte su firewall/VPS
 # - DNS A record corretto -> IP VPS
@@ -155,39 +143,40 @@ docker compose logs nginx
 ### Rinnovo certificato automatico
 ```bash
 # Il cron inside nginx container gestisce il rinnovo (ogni giorno alle 3:00)
-# Verifica:
-docker compose exec nginx crontab -l
-# Output: 0 3 * * * certbot renew --nginx --quiet && nginx -s reload
+./deploy/deploy.sh ssl
+# Opzioni: 1) Rinnovo manuale  2) Verifica  3) Forza rinnovo
 ```
 
 ### Payload non connette a DB
 ```bash
-docker compose logs app
+./deploy/deploy.sh logs app
 # Verifica: DATABASE_URI corretta, postgres healthy
 docker compose exec postgres pg_isready -U atm_user
 ```
 
-### ATM Proxy bloccato (403)
+### ATM Proxy non risponde
 ```bash
-docker compose logs atm-proxy
-# Cambia IP VPS o usa provider italiano (Aruba, Seeweb, Hetzner DE)
+# Test proxy esterno
+curl https://atm-proxy.matteomobilio.eu.org/health
+curl "https://atm-proxy.matteomobilio.eu.org/arrivi/12892"
 ```
 
 ---
 
-## 📁 File Principali
+## 📁 Struttura File Deploy
 
 ```
 deploy/
-├── docker-compose.yml          # Orchestrazione completa
+├── docker-compose.yml          # Orchestrazione (app + postgres + nginx)
 ├── Dockerfile.app              # Next.js + Payload (standalone)
-├── Dockerfile.proxy            # ATM Proxy Python
 ├── Dockerfile.nginx            # Nginx + Certbot
-├── nginx.conf                  # Config nginx (template)
+├── nginx.conf                  # Config nginx principale
+├── atm-site.conf               # Virtual host ATM (template)
 ├── entrypoint.sh               # Entrypoint nginx + certbot
 ├── .env.production.template    # Template variabili
 ├── payload.config.production.ts # Payload config standalone
 ├── deploy.sh                   # Script deploy automatico
+├── requirements.txt            # Dipendenze Python (per reference)
 └── README.md                   # Questo file
 ```
 
@@ -196,11 +185,11 @@ deploy/
 ## 🔐 Sicurezza
 
 - **NGINX**: HTTPS obbligatorio, HSTS, security headers, rate limiting
-- **Certbot**: Certificati Let's Encrypt, rinnovo automatico (cron 3:00)
+- **Certbot**: Certificati Let's Encrypt, rinnovo automatico (cron 03:00)
 - **Rate Limiting**: API (30r/s), Admin (10r/s), Proxy (60r/s)
 - **Payload**: Secret JWT, CSRF/CORS configurati
 - **PostgreSQL**: Solo rete interna Docker, password forte
-- **ATM Proxy**: Solo rete interna, non esposto pubblicamente
+- **ATM Proxy**: Servizio esterno separato
 - **Non-root**: Tutti i container girano come utente non-root
 
 ---
@@ -215,13 +204,13 @@ docker compose ps
 docker stats
 
 # Log app
-docker compose logs -f app --tail=100
-
-# Log proxy
-docker compose logs -f atm-proxy
+./deploy/deploy.sh logs app
 
 # Log nginx
-docker compose logs -f nginx
+./deploy/deploy.sh logs nginx
+
+# Status completo
+./deploy/deploy.sh status
 ```
 
 ---
@@ -238,5 +227,6 @@ docker compose logs -f nginx
 | Deploy | `figma make deploy` | **`docker compose up -d`** |
 | SSL | Gestito Figma | **Certbot (Let's Encrypt)** |
 | Reverse Proxy | Figma | **NGINX** |
+| ATM Proxy | Interno | **Esterno (già attivo)** |
 
-**Nota**: Il codice Payload (`collections/`, `globals/`, `jobs/`, `access/`) rimane **invariato**. Cambia solo `payload.config.ts`.
+**Nota**: Il codice Payload (`collections/`, `globals/`, `jobs/`, `access/`) rimane **invariato**. Cambia solo `payload.config.ts` (usa `deploy/payload.config.production.ts` come base).
