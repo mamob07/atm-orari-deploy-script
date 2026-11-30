@@ -13,11 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python deps
-COPY proxy/requirements.txt .
+COPY deploy/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy app
-COPY proxy/proxy.py .
+COPY deploy/proxy.py .
 
 # Non-root user
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
