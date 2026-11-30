@@ -1,0 +1,80 @@
+# ============================================================
+# Dockerfile per Next.js + Payload CMS (standalone output)
+# ============================================================
+FROM node:22-alpine AS base
+
+# Installa dipendenze sistema necessarie
+RUN apk add --no-cache \
+    libc6-compat \
+    python3 \
+    make \
+    g++ \
+    && corepack enable pnpm
+
+WORKDIR /app
+
+# ============================================================
+# STAGE 1: Install dependencies
+# ============================================================
+FROM base AS deps
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY .figma/ .figma/
+
+# Installa solo dipendenze produzione
+RUN pnpm install --frozen-lockfile --prod=false
+
+# ============================================================
+# STAGE 2: Generate Payload types & build
+# ============================================================
+FROM base AS builder
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+# Genera tipi Payload (necessario per build)
+RUN pnpm payload generate:types
+
+# Build Next.js con output standalone
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN pnpm run build
+
+# ============================================================
+# STAGE 3: Production runner
+# ============================================================
+FROM base AS runner
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Crea utente non-root
+RUN addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 nextjs
+
+WORKDIR /app
+
+# Copia file necessari per standalone
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+# Copia config Payload e file necessari runtime
+COPY --from=builder --chown=nextjs:nodejs /app/src/payload.config.ts ./src/payload.config.ts
+COPY --from=builder --chown=nextjs:nodejs /app/src/payload-types.ts ./src/payload-types.ts
+COPY --from=builder --chown=nextjs:nodejs /app/src/collections ./src/collections
+COPY --from=builder --chown=nextjs:nodejs /app/src/globals ./src/globals
+COPY --from=builder --chown=nextjs:nodejs /app/src/lib ./src/lib
+COPY --from=builder --chown=nextjs:nodejs /app/src/components ./src/components
+
+USER nextjs
+
+EXPOSE 3000
+
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+# Healthcheck endpoint
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1
+
+CMD ["node", "server.js"]

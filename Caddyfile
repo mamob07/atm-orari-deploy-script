@@ -1,0 +1,75 @@
+# ============================================================
+# Caddyfile - Reverse proxy con HTTPS automatico (Let's Encrypt)
+# ============================================================
+
+{
+    # Email per Let's Encrypt (cambia con la tua)
+    email admin@${DOMAIN}
+
+    # Logging
+    log {
+        output stdout
+        format json
+    }
+}
+
+# ============================================================
+# APP PRINCIPALE (Next.js + Payload)
+# ============================================================
+${DOMAIN} {
+    # Proxy verso Next.js
+    reverse_proxy app:3000 {
+        # Header per Payload/Next.js
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+
+        # Timeout per operazioni lunghe (es. import GTFS)
+        transport http {
+            read_timeout 300s
+            write_timeout 300s
+        }
+    }
+
+    # Security headers
+    header {
+        # HSTS
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        # CSP base (adatta se serve)
+        Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; frame-ancestors 'none';"
+        # Altri header sicurezza
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    }
+
+    # Compression
+    encode zstd gzip
+
+    # Payload Admin - protezione extra (opzionale)
+    @admin path /admin/*
+    # handle @admin {
+    #     # Aggiungi basic auth o IP allowlist se vuoi
+    #     # basicauth /admin/* {
+    #     #     admin $2a$14$...  # htpasswd hash
+    #     # }
+    # }
+}
+
+# ============================================================
+# ATM PROXY (interno, non esposto pubblicamente)
+# ============================================================
+# Se vuoi esporre anche il proxy ATM pubblicamente:
+# atm-proxy.${DOMAIN} {
+#     reverse_proxy atm-proxy:8000
+# }
+
+# ============================================================
+# HEALTH CHECK ENDPOINT (per monitoring)
+# ============================================================
+health.${DOMAIN} {
+    respond "OK" 200
+    header Cache-Control "no-store"
+}
