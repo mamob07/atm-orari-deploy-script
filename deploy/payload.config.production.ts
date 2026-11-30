@@ -11,7 +11,6 @@ import { buildConfig } from 'payload'
 import { en as adminLanguage } from '@payloadcms/translations/languages/en'
 import { fileURLToPath } from 'url'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
-import { storagePlugin } from '@payloadcms/plugin-cloud-storage'
 import { s3Storage } from '@payloadcms/storage-s3'
 
 import { Admins } from '../src/collections/Admins'
@@ -118,12 +117,7 @@ export default buildConfig({
     mcpPlugin({}),
     // S3 Storage (opzionale)
     ...(s3Config ? [
-      storagePlugin({
-        collections: {
-          media: true,
-        },
-        storage: s3Storage(s3Config),
-      }),
+      s3Storage(s3Config),
     ] : []),
   ],
 
