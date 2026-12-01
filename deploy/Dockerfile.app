@@ -36,6 +36,7 @@ FROM base AS builder
 
 ARG DATABASE_URI
 ENV DATABASE_URI=${DATABASE_URI}
+ENV BUILD_STAGE=builder
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

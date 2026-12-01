@@ -26,9 +26,25 @@ import { cmsWriter, monitoringRead } from '../src/access/roles'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-// Rileva se siamo in build (non runtime)
-const isBuild = process.env.NEXT_PHASE === 'phase-production-build' ||
-                process.env.NODE_ENV === 'production' && !process.env.DATABASE_URI
+// Database URI da env (solo a runtime)
+const databaseUri = process.env.DATABASE_URI
+
+// S3 Storage config (opzionale - commenta per usare filesystem locale)
+const s3Config = process.env.S3_BUCKET ? {
+  bucket: process.env.S3_BUCKET,
+  region: process.env.S3_REGION || 'eu-west-1',
+  credentials: {
+    accessKeyId: process.env.S3_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
+  },
+  endpoint: process.env.S3_ENDPOINT,
+  forcePathStyle: true,
+} : null
+
+// Rileva se siamo in build (non runtime) - controlla flag esplicito
+const isBuild = process.env.BUILD_STAGE === 'builder' ||
+                process.env.NEXT_PHASE === 'phase-production-build' ||
+                process.env.NEXT_PHASE === 'phase-production-server'
 
 // Database URI da env (solo a runtime)
 const databaseUri = process.env.DATABASE_URI
@@ -90,7 +106,7 @@ export default buildConfig({
   },
 
   // Database: usa adapter dummy durante il build, postgres a runtime
-  db: isBuild ? dummyAdapter : postgresAdapter({
+  db: process.env.BUILD_STAGE === 'builder' ? dummyAdapter : postgresAdapter({
     pool: {
       connectionString: databaseUri!,
     },
