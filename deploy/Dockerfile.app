@@ -47,9 +47,9 @@ COPY deploy/payload.config.production.ts ./src/payload.config.ts
 # Genera tipi Payload (necessario per build)
 RUN DATABASE_URI="${DATABASE_URI}" pnpm payload generate:types
 
-# Build Next.js con output standalone (forza dummy adapter via node)
+# Build Next.js con output standalone (usa config build dedicato)
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN node -e "const fs=require('fs');const f='./src/payload.config.ts';const c=fs.readFileSync(f,'utf8');fs.writeFileSync(f,c.replace(/process\\.env\\.BUILD_STAGE === 'builder'/g,'true'));" && pnpm run build
+RUN cp deploy/payload.config.build.ts ./src/payload.config.ts && pnpm run build
 
 # ============================================================
 # STAGE 3: Production runner
@@ -70,8 +70,8 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Copia config Payload e file necessari runtime
-COPY --from=builder --chown=nextjs:nodejs /app/src/payload.config.ts ./src/payload.config.ts
+# Copia config Payload di PRODUZIONE (non build) e file necessari runtime
+COPY deploy/payload.config.production.ts ./src/payload.config.ts
 COPY --from=builder --chown=nextjs:nodejs /app/src/payload-types.ts ./src/payload-types.ts
 COPY --from=builder --chown=nextjs:nodejs /app/src/collections ./src/collections
 COPY --from=builder --chown=nextjs:nodejs /app/src/globals ./src/globals
