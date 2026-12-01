@@ -157,7 +157,8 @@ export default {
 PRODCONFIG
 
 # Genera tipi Payload (usa config produzione che richiede DB)
-RUN DATABASE_URI="${DATABASE_URI}" pnpm payload generate:types
+# Hardcode URI per evitare problemi di passaggio arg
+RUN DATABASE_URI="postgres://atm_user:Wiy3lXjdBOEYdJzICZ8rCnwjR%2B56Je5rzf25ohVaCds%3D@postgres:5432/atm_db?schema=public" pnpm payload generate:types
 
 # Build Next.js con output standalone (config build inline - no DB)
 ENV NEXT_TELEMETRY_DISABLED=1
