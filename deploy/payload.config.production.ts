@@ -41,26 +41,6 @@ const s3Config = process.env.S3_BUCKET ? {
   forcePathStyle: true,
 } : null
 
-// Rileva se siamo in build (non runtime) - controlla flag esplicito
-const isBuild = process.env.BUILD_STAGE === 'builder' ||
-                process.env.NEXT_PHASE === 'phase-production-build' ||
-                process.env.NEXT_PHASE === 'phase-production-server'
-
-// Database URI da env (solo a runtime)
-const databaseUri = process.env.DATABASE_URI
-
-// S3 Storage config (opzionale - commenta per usare filesystem locale)
-const s3Config = process.env.S3_BUCKET ? {
-  bucket: process.env.S3_BUCKET,
-  region: process.env.S3_REGION || 'eu-west-1',
-  credentials: {
-    accessKeyId: process.env.S3_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
-  },
-  endpoint: process.env.S3_ENDPOINT,
-  forcePathStyle: true,
-} : null
-
 // Adapter dummy completo per il build (non connette al DB ma implementa l'interfaccia Payload)
 const dummyAdapter = {
   name: 'dummy',
