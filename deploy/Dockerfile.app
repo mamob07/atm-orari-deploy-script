@@ -35,18 +35,15 @@ ENV DATABASE_URI=${DATABASE_URI}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# 1. Config produzione (postgresAdapter) per generate:types
+# Usa LO STESSO config (produzione con postgresAdapter) per ENTRAMBI i step
 COPY deploy/payload.config.production.ts ./src/payload.config.ts
+
+# 1. Genera tipi (richiede DB)
 RUN DATABASE_URI="postgres://atm_user:Wiy3lXjdBOEYdJzICZ8rCnwjR%2B56Je5rzf25ohVaCds%3D@postgres:5432/atm_db?schema=public" pnpm payload generate:types
 
-# 2. Config build (dummy adapter) per pnpm run build
-COPY deploy/payload.config.build.ts ./src/payload.config.ts
-
-# Debug: verifica config copiato
-RUN echo "=== VERIFICA BUILD CONFIG ===" && cat ./src/payload.config.ts
-
+# 2. Build usa LO STESSO config (postgresAdapter) - richiede DB raggiungibile
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN pnpm run build
+RUN DATABASE_URI="postgres://atm_user:Wiy3lXjdBOEYdJzICZ8rCnwjR%2B56Je5rzf25ohVaCds%3D@postgres:5432/atm_db?schema=public" pnpm run build
 
 # ============================================================
 # STAGE 3: Production runner
