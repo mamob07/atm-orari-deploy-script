@@ -42,7 +42,7 @@ RUN DATABASE_URI="postgres://atm_user:Wiy3lXjdBOEYdJzICZ8rCnwjR%2B56Je5rzf25ohVa
 # 2. Config build (dummy adapter) per pnpm run build
 COPY deploy/payload.config.build.ts ./src/payload.config.ts
 
-# Debug: verifica config copiato
+# Debug
 RUN echo "=== VERIFICA BUILD CONFIG ===" && cat ./src/payload.config.ts
 
 ENV NEXT_TELEMETRY_DISABLED=1
