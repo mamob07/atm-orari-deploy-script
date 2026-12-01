@@ -36,16 +36,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Generate Payload types
-        run: pnpm payload generate:types
+        run: pnpm payload generate:types --config .github/payload.config.github.ts
         env:
           DATABASE_URI: postgres://atm_user:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/atm_db?schema=public
-          BUILD_STAGE: builder
 
       - name: Build Payload
-        run: pnpm payload build
+        run: pnpm payload build --config .github/payload.config.github.ts
         env:
           DATABASE_URI: postgres://atm_user:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/atm_db?schema=public
-          BUILD_STAGE: builder
 
       - name: Commit generated files
         run: |
