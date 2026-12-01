@@ -4,7 +4,6 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import { en as adminLanguage } from '@payloadcms/translations/languages/en'
 import { fileURLToPath } from 'url'
-import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { s3Storage } from '@payloadcms/storage-s3'
 
 import { Admins } from '../src/collections/Admins'
@@ -90,7 +89,6 @@ export default buildConfig({
   },
   plugins: [
     s3Config ? s3Storage(s3Config) : null,
-    mcpPlugin(),
   ].filter(Boolean),
   secret: process.env.PAYLOAD_SECRET || 'build-secret',
   serverURL: 'http://localhost:3000',
