@@ -46,6 +46,11 @@ jobs:
         env:
           DATABASE_URI: postgres://atm_user:ci_test_password@localhost:5432/atm_db?schema=public
 
+      - name: Push database schema
+        run: pnpm payload db:push
+        env:
+          DATABASE_URI: postgres://atm_user:ci_test_password@localhost:5432/atm_db?schema=public
+
       - name: Build Payload
         run: pnpm payload build
         env:
