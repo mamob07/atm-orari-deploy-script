@@ -2,7 +2,7 @@
 # Dockerfile per Next.js + Payload CMS (standalone output)
 # USA ARTIFACT PRE-BUILT DA GITHUB ACTIONS
 # ============================================================
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 
 # Installa dipendenze sistema necessarie
 RUN apk add --no-cache \
