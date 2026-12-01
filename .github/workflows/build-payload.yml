@@ -92,7 +92,7 @@ export default {
     importMap: {
       baseDir: path.resolve(dirname),
     },
-  },
+  }
 
   db: {
     name: 'postgres',
