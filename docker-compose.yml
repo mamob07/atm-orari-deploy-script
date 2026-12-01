@@ -52,8 +52,8 @@ services:
       FIGMA_PUBLIC_URL: https://${DOMAIN}
       FIGMA_SITE_NAME: "Orari ATM in Tempo Reale"
       FIGMA_SITE_DESCRIPTION: "Orari e arrivi in tempo reale per ATM Milano"
-    expose:
-      - "3001"
+    ports:
+      - "3001:3001"
     depends_on:
       postgres:
         condition: service_healthy
@@ -66,40 +66,9 @@ services:
       retries: 3
       start_period: 40s
 
-  # ============================================================
-  # REVERSE PROXY: NGINX + CERTBOT (HTTPS Let's Encrypt)
-  # ============================================================
-  nginx:
-    build:
-      context: .
-      dockerfile: deploy/Dockerfile.nginx
-    container_name: atm-nginx
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - certbot_www:/var/www/certbot
-      - letsencrypt:/etc/letsencrypt
-    environment:
-      - DOMAIN=${DOMAIN}
-      - CERTBOT_EMAIL=${CERTBOT_EMAIL}
-    depends_on:
-      - app
-    networks:
-      - atm-network
-    healthcheck:
-      test: ["CMD", "curl", "-sf", "http://localhost/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
-
 networks:
   atm-network:
     driver: bridge
 
 volumes:
   postgres_data:
-  certbot_www:
-  letsencrypt:

@@ -1,7 +1,8 @@
 #!/bin/bash
 # ============================================================
-# Script deploy automatico per VPS (NGINX + CERTBOT)
-# Uso: ./deploy.sh [first|update|logs|backup|restore|status|ssl]
+# Script deploy automatico per VPS (app + postgres only)
+# NGINX + SSL gestiti dal reverse proxy esterno sulla VPS
+# Uso: ./deploy.sh [first|update|logs|backup|restore|status]
 # ============================================================
 
 set -euo pipefail
@@ -29,14 +30,14 @@ check_env() {
         error "Variabili CHANGE_ME_* non compilate in $ENV_FILE"
         exit 1
     fi
-    if [[ -z "${DOMAIN:-}" ]] || [[ -z "${CERTBOT_EMAIL:-}" ]]; then
-        error "DOMAIN e CERTBOT_EMAIL devono essere impostati in $ENV_FILE"
+    if [[ -z "${DOMAIN:-}" ]]; then
+        error "DOMAIN deve essere impostato in $ENV_FILE"
         exit 1
     fi
 }
 
 cmd_first() {
-    log "=== PRIMO DEPLOY (NGINX + CERTBOT) ==="
+    log "=== PRIMO DEPLOY (app + postgres) ==="
     check_env
 
     log "Build immagini (prima volta, 5-10 min)..."
@@ -45,16 +46,16 @@ cmd_first() {
     log "Avvio servizi..."
     docker compose -f "$COMPOSE_FILE" up -d
 
-    log "Attesa health checks (nginx ottiene certificato)..."
-    sleep 45
+    log "Attesa health checks..."
+    sleep 15
 
-    # Verifica
-    if curl -sf "https://${DOMAIN}/api/health" > /dev/null; then
-        log "✅ Deploy completato! App: https://${DOMAIN}"
-        log "🔐 Payload Admin: https://${DOMAIN}/admin"
+    # Verifica su HTTP locale (SSL gestito da reverse proxy esterno)
+    if curl -sf "http://localhost:3001/api/health" > /dev/null; then
+        log "✅ Deploy completato! App raggiungibile su http://localhost:3001"
+        log "🔐 Configura reverse proxy VPS per ${DOMAIN} -> http://localhost:3001"
         log "📊 ATM Proxy: ${ATMPROXY_URL}/arrivi/12892"
     else
-        warn "Health check fallito, controlla log: docker compose logs -f nginx"
+        warn "Health check fallito, controlla log: docker compose logs -f app"
     fi
 }
 
@@ -72,9 +73,9 @@ cmd_update() {
     docker compose -f "$COMPOSE_FILE" up -d app
 
     log "Attesa health check..."
-    sleep 15
+    sleep 10
 
-    if curl -sf "https://${DOMAIN}/api/health" > /dev/null; then
+    if curl -sf "http://localhost:3001/api/health" > /dev/null; then
         log "✅ Aggiornamento completato!"
     else
         warn "Health check fallito: docker compose logs -f app"
@@ -127,40 +128,8 @@ cmd_status() {
     log "=== RISORSE ==="
     docker stats --no-stream
     echo
-    log "=== CERTIFICATI SSL ==="
-    docker compose exec nginx ls -la /etc/letsencrypt/live/ 2>/dev/null || echo "Nessun certificato ancora"
-}
-
-cmd_ssl() {
-    log "=== GESTIONE SSL ==="
-    echo "1) Rinnovo manuale certificato"
-    echo "2) Verifica certificato"
-    echo "3) Forza rinnovo"
-    read -p "Scelta (1-3): " choice
-
-    case $choice in
-        1)
-            log "Rinnovo certificato per $DOMAIN..."
-            docker compose exec nginx certbot renew --webroot --webroot-path=/var/www/certbot --quiet
-            docker compose exec nginx nginx -s reload
-            log "Fatto"
-            ;;
-        2)
-            log "Verifica certificato $DOMAIN..."
-            docker compose exec nginx certbot certificates
-            echo
-            openssl s_client -connect "${DOMAIN}:443" -servername "$DOMAIN" </dev/null 2>/dev/null | openssl x509 -noout -dates
-            ;;
-        3)
-            log "Forza rinnovo certificato..."
-            docker compose exec nginx certbot renew --force-renewal --webroot --webroot-path=/var/www/certbot --quiet
-            docker compose exec nginx nginx -s reload
-            log "Fatto"
-            ;;
-        *)
-            error "Scelta non valida"
-            ;;
-    esac
+    log "=== HEALTH CHECK ==="
+    curl -sf "http://localhost:3001/api/health" && echo " ✅ OK" || echo " ❌ FAIL"
 }
 
 # Main
@@ -171,17 +140,15 @@ case "${1:-}" in
     backup) cmd_backup ;;
     restore) cmd_restore "$@" ;;
     status) cmd_status ;;
-    ssl) cmd_ssl ;;
     *)
-        echo "Uso: $0 {first|update|logs|backup|restore|status|ssl}"
+        echo "Uso: $0 {first|update|logs|backup|restore|status}"
         echo
-        echo "  first    - Primo deploy completo (build + up + SSL)"
+        echo "  first    - Primo deploy completo (build + up)"
         echo "  update   - Aggiornamento codice (git pull + rebuild app)"
-        echo "  logs     - Segui log (opzionale: servizio app|postgres|nginx)"
+        echo "  logs     - Segui log (opzionale: servizio app|postgres)"
         echo "  backup   - Backup database (compresso, mantiene 7 giorni)"
         echo "  restore  - Ripristina backup: ./deploy.sh restore file.sql.gz"
-        echo "  status   - Stato container, risorse, certificati SSL"
-        echo "  ssl      - Gestione certificati SSL (rinnovo, verifica)"
+        echo "  status   - Stato container, risorse, health check"
         exit 1
         ;;
 esac
