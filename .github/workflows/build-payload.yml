@@ -13,7 +13,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: atm_user
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_PASSWORD: ci_test_password
           POSTGRES_DB: atm_db
         ports: ["5432:5432"]
         options: >-
@@ -44,12 +44,12 @@ jobs:
       - name: Generate Payload types
         run: pnpm payload generate:types
         env:
-          DATABASE_URI: postgres://atm_user:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/atm_db?schema=public
+          DATABASE_URI: postgres://atm_user:ci_test_password@localhost:5432/atm_db?schema=public
 
       - name: Build Payload
         run: pnpm payload build
         env:
-          DATABASE_URI: postgres://atm_user:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/atm_db?schema=public
+          DATABASE_URI: postgres://atm_user:ci_test_password@localhost:5432/atm_db?schema=public
 
       - name: Commit generated files
         run: |
