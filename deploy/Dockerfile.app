@@ -40,7 +40,7 @@ ENV DATABASE_URI=${DATABASE_URI}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Copia config produzione per generate:types (richiede DB)
+# 1. Config produzione (postgresAdapter) per generate:types
 COPY deploy/payload.config.production.ts ./src/payload.config.ts
 
 # Genera tipi Payload (usa config produzione con postgresAdapter)
