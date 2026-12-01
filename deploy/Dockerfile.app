@@ -36,20 +36,88 @@ FROM base AS builder
 
 ARG DATABASE_URI
 ENV DATABASE_URI=${DATABASE_URI}
-ENV BUILD_STAGE=builder
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Usa config produzione (non Figma) per build standalone
-COPY deploy/payload.config.production.ts ./src/payload.config.ts
+# Installa dipendenze per config produzione (con versioni compatibili Payload 4.0.0-beta.11)
+RUN pnpm add @payloadcms/db-postgres@4.0.0-beta.11 pg @payloadcms/storage-s3@4.0.0-beta.11 @aws-sdk/client-s3
 
-# Genera tipi Payload (necessario per build)
+# Genera tipi Payload (usa config produzione che richiede DB)
 RUN DATABASE_URI="${DATABASE_URI}" pnpm payload generate:types
 
 # Build Next.js con output standalone (config build inline - no DB)
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN node -e "const fs=require('fs');const f='./src/payload.config.ts';const c=`import path from 'path'\nimport { lexicalEditor } from '@payloadcms/richtext-lexical'\nimport { buildConfig } from 'payload'\nimport { en as adminLanguage } from '@payloadcms/translations/languages/en'\nimport { fileURLToPath } from 'url'\nimport { mcpPlugin } from '@payloadcms/plugin-mcp'\nimport { s3Storage } from '@payloadcms/storage-s3'\n\nimport { Admins } from '../src/collections/Admins'\nimport { Media } from '../src/collections/Media'\nimport { Folders } from '../src/collections/Folders'\nimport { Tags } from '../src/collections/Tags'\nimport { TimetableChunks } from '../src/collections/TimetableChunks'\nimport { Users } from '../src/collections/Users'\nimport { ImportRuns } from '../src/collections/ImportRuns'\nimport { AppLogs } from '../src/collections/AppLogs'\nimport { TimetableDataset } from '../src/globals/TimetableDataset'\nimport { importGtfsTask } from '../src/jobs/importGtfs'\nimport { cmsWriter, monitoringRead } from '../src/access/roles'\n\nconst filename = fileURLToPath(import.meta.url)\nconst dirname = path.dirname(filename)\n\nconst dummyAdapter = {\n  name: 'dummy',\n  connect: async () => {},\n  disconnect: async () => {},\n  init: async () => {},\n  dropDatabase: async () => {},\n  collections: {},\n  globals: {},\n  versions: {},\n  migrate: async () => {},\n  push: async () => {},\n  migrationDir: path.resolve(dirname, 'migrations'),\n  findGlobal: async () => null,\n  find: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }),\n  findByID: async () => null,\n  create: async () => ({}),\n  update: async () => ({}),\n  updateGlobal: async () => ({}),\n  delete: async () => {},\n  count: async () => 0,\n  countGlobal: async () => 0,\n  findVersion: async () => null,\n  findVersions: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }),\n  deleteVersion: async () => {},\n}\n\nexport default {\n  admin: { user: 'admins', constrainWidth: true, dashboard: { widgets: [], defaultLayout: [] }, importMap: { baseDir: '/app/src' } },\n  db: { name: 'dummy', connect: async () => {}, disconnect: async () => {}, init: async () => {}, dropDatabase: async () => {}, collections: {}, globals: {}, versions: {}, migrate: async () => {}, push: async () => {}, migrationDir: '/app/src/migrations', findGlobal: async () => null, find: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }), findByID: async () => null, create: async () => ({}), update: async () => ({}), updateGlobal: async () => ({}), delete: async () => {}, count: async () => 0, countGlobal: async () => 0, findVersion: async () => null, findVersions: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }), deleteVersion: async () => {} },\n  editor: { lexical: true },\n  collections: [],\n  globals: [],\n  jobs: { tasks: [] },\n  typescript: { outputFile: '/app/src/payload-types.ts' },\n  localization: { locales: [{ code: 'en', label: 'English' }], fallback: true, defaultLocale: 'en' },\n  i18n: { fallbackLanguage: 'en', supportedLanguages: { en: 'en' } },\n  plugins: [],\n  secret: 'build-secret',\n  serverURL: 'http://localhost:3000',\n  cors: ['http://localhost:3000'],\n  csrf: ['http://localhost:3000'],\n};"fs.writeFileSync('./src/payload.config.ts', c);" && pnpm run build
+RUN cat > ./src/payload.config.ts <<'BUILDCONFIG'
+import path from 'path'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { buildConfig } from 'payload'
+import { en as adminLanguage } from '@payloadcms/translations/languages/en'
+import { fileURLToPath } from 'url'
+import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { s3Storage } from '@payloadcms/storage-s3'
+
+import { Admins } from '../src/collections/Admins'
+import { Media } from '../src/collections/Media'
+import { Folders } from '../src/collections/Folders'
+import { Tags } from '../src/collections/Tags'
+import { TimetableChunks } from '../src/collections/TimetableChunks'
+import { Users } from '../src/collections/Users'
+import { ImportRuns } from '../src/collections/ImportRuns'
+import { AppLogs } from '../src/collections/AppLogs'
+import { TimetableDataset } from '../src/globals/TimetableDataset'
+import { importGtfsTask } from '../src/jobs/importGtfs'
+import { cmsWriter, monitoringRead } from '../src/access/roles'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+const dummyAdapter = {
+  name: 'dummy',
+  connect: async () => {},
+  disconnect: async () => {},
+  init: async () => {},
+  dropDatabase: async () => {},
+  collections: {},
+  globals: {},
+  versions: {},
+  migrate: async () => {},
+  push: async () => {},
+  migrationDir: path.resolve(dirname, 'migrations'),
+  findGlobal: async () => null,
+  find: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }),
+  findByID: async () => null,
+  create: async () => ({}),
+  update: async () => ({}),
+  updateGlobal: async () => ({}),
+  delete: async () => {},
+  count: async () => 0,
+  countGlobal: async () => 0,
+  findVersion: async () => null,
+  findVersions: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }),
+  deleteVersion: async () => {},
+}
+
+export default {
+  admin: { user: 'admins', constrainWidth: true, dashboard: { widgets: [], defaultLayout: [] }, importMap: { baseDir: '/app/src' } },
+  db: { name: 'dummy', connect: async () => {}, disconnect: async () => {}, init: async () => {}, dropDatabase: async () => {}, collections: {}, globals: {}, versions: {}, migrate: async () => {}, push: async () => {}, migrationDir: '/app/src/migrations', findGlobal: async () => null, find: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }), findByID: async () => null, create: async () => ({}), update: async () => ({}), updateGlobal: async () => ({}), delete: async () => {}, count: async () => 0, countGlobal: async () => 0, findVersion: async () => null, findVersions: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }), deleteVersion: async () => {} },
+  editor: { lexical: true },
+  collections: [],
+  globals: [],
+  jobs: { tasks: [] },
+  typescript: { outputFile: '/app/src/payload-types.ts' },
+  localization: { locales: [{ code: 'en', label: 'English' }], fallback: true, defaultLocale: 'en' },
+  i18n: { fallbackLanguage: 'en', supportedLanguages: { en: 'en' } },
+  plugins: [],
+  secret: 'build-secret',
+  serverURL: 'http://localhost:3000',
+  cors: ['http://localhost:3000'],
+  csrf: ['http://localhost:3000'],
+}
+BUILDCONFIG
+
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN pnpm run build
 
 # ============================================================
 # STAGE 3: Production runner
