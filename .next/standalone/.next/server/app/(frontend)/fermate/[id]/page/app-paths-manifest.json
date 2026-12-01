@@ -1,0 +1,3 @@
+{
+  "/(frontend)/fermate/[id]/page": "app/(frontend)/fermate/[id]/page.js"
+}

@@ -1,0 +1,3 @@
+module.exports=[323594,a=>{"use strict";var b=a.i(206749),c=a.i(127194),d=a.i(993026);a.s(["FavoriteStar",0,function({stop:a,className:e=""}){let f=(0,c.C)(),g=f?.some(b=>b.stopId===a.id)??!1;return(0,b.jsx)("button",{type:"button",onClick:()=>c.k.toggle(a),"aria-pressed":g,"aria-label":g?"Rimuovi dai preferiti":"Aggiungi ai preferiti",className:`grid size-12 shrink-0 place-items-center rounded-full transition hover:bg-white/5 ${g?"text-accent":"text-white/60 hover:text-white"} ${e}`,children:(0,b.jsx)(d.f,{name:"star",filled:g,className:"size-7",strokeWidth:1.9})})}])}];
+
+//# sourceMappingURL=src_components_FavoriteStar_tsx_0k9rd_k7vsdub._.js.map

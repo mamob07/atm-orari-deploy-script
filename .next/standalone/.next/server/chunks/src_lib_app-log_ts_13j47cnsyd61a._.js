@@ -1,0 +1,3 @@
+module.exports=[627812,e=>{"use strict";let t=new Map;async function s(e,a,c,l,o,{throttleKey:n,throttleMs:i=9e5}={}){if(n){let e=t.get(n)??0;if(Date.now()-e<i)return;t.set(n,Date.now())}try{await e.create({collection:"app-logs",overrideAccess:!0,depth:0,select:{level:!0},data:{level:a,source:c,message:l.slice(0,500),details:o}})}catch{}}e.s(["logEvent",0,s])}];
+
+//# sourceMappingURL=src_lib_app-log_ts_13j47cnsyd61a._.js.map

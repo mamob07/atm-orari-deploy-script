@@ -1,0 +1,39 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(frontend)/layout,_N_T_/(frontend)/cerca/layout,_N_T_/(frontend)/cerca/page,_N_T_/cerca"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/!KGZyb250ZW5kKQ/cerca/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/5ce422bf29b55de3339002bddaf0b396b479a881895fb15692a9d86dbe08ca9d/$/cerca",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(frontend)/cerca/page"
+    },
+    "isFallback": false
+  }
+}

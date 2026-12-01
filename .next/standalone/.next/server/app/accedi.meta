@@ -1,0 +1,39 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(frontend)/layout,_N_T_/(frontend)/accedi/layout,_N_T_/(frontend)/accedi/page,_N_T_/accedi"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/!KGZyb250ZW5kKQ/accedi/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/32bc5e22c240fb810ba3eba17f6823272218cb2e5bb613c1d65941e08a1ba5ad/$/accedi",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(frontend)/accedi/page"
+    },
+    "isFallback": false
+  }
+}

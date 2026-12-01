@@ -1,0 +1,43 @@
+{
+  "devFiles": [],
+  "ampDevFiles": [],
+  "polyfillFiles": [
+    "static/chunks/0fos_next_dist_build_polyfills_polyfill-nomodule.js"
+  ],
+  "lowPriorityFiles": [],
+  "rootMainFiles": [
+    "static/chunks/[turbopack]_browser_dev_hmr-client_hmr-client_ts_20xu8pam-83ke._.js",
+    "static/chunks/0fos_next_dist_compiled_react-dom_cjs_react-dom-client_development_0q6a6t1l_ku93.js",
+    "static/chunks/0fos_next_dist_compiled_react-dom_cjs_react-dom_development_00uzeokd9w9d3.js",
+    "static/chunks/0fos_next_dist_compiled_react-dom_0jnrj60q4r_m0._.js",
+    "static/chunks/0fos_next_dist_compiled_react-server-dom-turbopack_15kd9sgi7f4nx._.js",
+    "static/chunks/0fos_next_dist_compiled_next-devtools_index_1kpe-ser62hvv.js",
+    "static/chunks/0fos_next_dist_compiled_0wtvf-qu65h6z._.js",
+    "static/chunks/0fos_next_dist_client_18mknt6c_f-_s._.js",
+    "static/chunks/0fos_next_dist_19blcrcfzh0ox._.js",
+    "static/chunks/0zix_@swc_helpers_cjs_0hi-e474n4mns._.js",
+    "static/chunks/_1anvha4rlo79g._.js",
+    "static/chunks/turbopack-_0q7xbexd4pdj-._.js"
+  ],
+  "pages": {},
+  "ampFirstPages": [],
+  "rootMainFilesTree": {
+    "/(frontend)/cerca/page": [
+      "static/chunks/[turbopack]_browser_dev_hmr-client_hmr-client_ts_20xu8pam-83ke._.js",
+      "static/chunks/0fos_next_dist_compiled_react-dom_cjs_react-dom-client_development_0q6a6t1l_ku93.js",
+      "static/chunks/0fos_next_dist_compiled_react-dom_cjs_react-dom_development_00uzeokd9w9d3.js",
+      "static/chunks/0fos_next_dist_compiled_react-dom_0jnrj60q4r_m0._.js",
+      "static/chunks/0fos_next_dist_compiled_react-server-dom-turbopack_15kd9sgi7f4nx._.js",
+      "static/chunks/0fos_next_dist_compiled_next-devtools_index_1kpe-ser62hvv.js",
+      "static/chunks/0fos_next_dist_compiled_0wtvf-qu65h6z._.js",
+      "static/chunks/0fos_next_dist_client_18mknt6c_f-_s._.js",
+      "static/chunks/0fos_next_dist_19blcrcfzh0ox._.js",
+      "static/chunks/0zix_@swc_helpers_cjs_0hi-e474n4mns._.js",
+      "static/chunks/_1anvha4rlo79g._.js",
+      "static/chunks/turbopack-_0q7xbexd4pdj-._.js",
+      "static/chunks/_00ehtmlvz1eoh._.js"
+    ]
+  },
+  "pagesChunkGroupBootstrapParams": {},
+  "chunkLoadingGlobal": "TURBOPACK"
+}

@@ -1,0 +1,3 @@
+module.exports=[193695,(e,t,r)=>{t.exports=e.x("next/dist/shared/lib/no-fallback-error.external.js",()=>require("next/dist/shared/lib/no-fallback-error.external.js"))},627812,e=>{"use strict";let t=new Map;async function r(e,a,s,l,n,{throttleKey:o,throttleMs:c=9e5}={}){if(o){let e=t.get(o)??0;if(Date.now()-e<c)return;t.set(o,Date.now())}try{await e.create({collection:"app-logs",overrideAccess:!0,depth:0,select:{level:!0},data:{level:a,source:s,message:l.slice(0,500),details:n}})}catch{}}e.s(["logEvent",0,r])}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__1ky0eullqt83x._.js.map

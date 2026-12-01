@@ -1,0 +1,3 @@
+module.exports=[835019,(e,t,r)=>{"use strict";Object.defineProperty(r,"__esModule",{value:!0}),Object.defineProperty(r,"ReflectAdapter",{enumerable:!0,get:function(){return c}});class c{static get(e,t,r){let c=Reflect.get(e,t,r);return"function"==typeof c?c.bind(e):c}static set(e,t,r,c){return Reflect.set(e,t,r,c)}static has(e,t){return Reflect.has(e,t)}static deleteProperty(e,t){return Reflect.deleteProperty(e,t)}}}];
+
+//# sourceMappingURL=0aiy_next_dist_server_web_spec-extension_adapters_reflect_1x_vck0z5yq1s.js.map

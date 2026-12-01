@@ -1,0 +1,10 @@
+{
+  "pages": {},
+  "app": {
+    "[project]/src/app/(frontend)/linee/[id]/page": [
+      "static/media/b4bcbef9f06f9735-s.p.37az_hml-lcqo.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pagesUsingSizeAdjust": false
+}

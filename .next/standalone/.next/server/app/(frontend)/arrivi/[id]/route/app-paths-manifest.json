@@ -1,0 +1,3 @@
+{
+  "/(frontend)/arrivi/[id]/route": "app/(frontend)/arrivi/[id]/route.js"
+}

@@ -1,0 +1,35 @@
+{
+  "node": {
+    "402fced7291f0050fb2fca1bdefac1cb34d5399da9": {
+      "workers": {
+        "app/(payload)/admin/[[...segments]]/page": {
+          "moduleId": 446432,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_ACTION_0",
+      "filename": "src/app/(payload)/layout.tsx"
+    },
+    "407b23bc1ff2d3f5ac6f96de5e431f098e572960ae": {
+      "workers": {
+        "app/(payload)/admin/[[...segments]]/page": {
+          "moduleId": 446432,
+          "async": true
+        }
+      },
+      "exportedName": "renderNotFoundPage",
+      "filename": "node_modules/.pnpm/@payloadcms+ui@4.0.0-beta.11_@types+react@19.3.0_monaco-editor@0.55.1_payload@4.0.0-bet_13c861994d044f0e0a697769f4cb6240/node_modules/@payloadcms/ui/dist/views/NotFound/page.js"
+    },
+    "40b3252cbce7fb577f61b2b162caadf24d2256305d": {
+      "workers": {
+        "app/(payload)/admin/[[...segments]]/page": {
+          "moduleId": 446432,
+          "async": true
+        }
+      },
+      "exportedName": "renderRoot",
+      "filename": "node_modules/.pnpm/@payloadcms+ui@4.0.0-beta.11_@types+react@19.3.0_monaco-editor@0.55.1_payload@4.0.0-bet_13c861994d044f0e0a697769f4cb6240/node_modules/@payloadcms/ui/dist/views/Root/index.js"
+    }
+  },
+  "edge": {}
+}

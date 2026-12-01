@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,916577,o=>{"use strict";o.S([91821,"InlineBlockComponent,c,useInlineBlockComponentContext,b"])}]);
