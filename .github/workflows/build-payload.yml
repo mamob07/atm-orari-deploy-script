@@ -38,9 +38,9 @@ jobs:
       - name: Install Payload production dependencies
         run: pnpm add @payloadcms/db-postgres@4.0.0-beta.11 pg @payloadcms/storage-s3@4.0.0-beta.11 @aws-sdk/client-s3
 
-      - name: Setup Payload config for CI (overwrites main config)
+      - name: Setup Payload config for CI
         run: |
-          cat > ./src/payload.config.ts <<'CONFIGEOF'
+          cat > ./src/payload.config.ts << 'CONFIGEOF'
 import path from 'path'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
