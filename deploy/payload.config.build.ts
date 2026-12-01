@@ -108,10 +108,7 @@ export default buildConfig({
     deleteVersion: async () => {},
   },
 
-  editor: (() => {
-    const { lexicalEditor } = require('@payloadcms/richtext-lexical')
-    return lexicalEditor()
-  })(),
+  editor: lexicalEditor(),
 
   collections: [], // Nessuna collezione durante il build
 
