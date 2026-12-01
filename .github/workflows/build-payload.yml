@@ -1,0 +1,56 @@
+name: Build Payload
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: atm_user
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DB: atm_db
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Payload types
+        run: pnpm payload generate:types
+        env:
+          DATABASE_URI: postgres://atm_user:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/atm_db?schema=public
+
+      - name: Build Payload
+        run: pnpm payload build
+        env:
+          DATABASE_URI: postgres://atm_user:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/atm_db?schema=public
+
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add src/payload-types.ts .next/ public/
+          git diff --staged --quiet || git commit -m "chore: generated payload types and build"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
