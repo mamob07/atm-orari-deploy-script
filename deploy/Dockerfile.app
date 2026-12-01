@@ -47,9 +47,9 @@ COPY deploy/payload.config.production.ts ./src/payload.config.ts
 # Genera tipi Payload (necessario per build)
 RUN DATABASE_URI="${DATABASE_URI}" pnpm payload generate:types
 
-# Build Next.js con output standalone (forza dummy adapter via sed)
+# Build Next.js con output standalone (forza dummy adapter via node)
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN sed -i "s|process.env.BUILD_STAGE === 'builder'|true|g" ./src/payload.config.ts && pnpm run build
+RUN node -e "const fs=require('fs');const f='./src/payload.config.ts';const c=fs.readFileSync(f,'utf8');fs.writeFileSync(f,c.replace(/process\\.env\\.BUILD_STAGE === 'builder'/g,'true'));" && pnpm run build
 
 # ============================================================
 # STAGE 3: Production runner
