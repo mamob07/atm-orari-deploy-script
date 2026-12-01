@@ -1,0 +1,3 @@
+module.exports=[234745,a=>{"use strict";var b=a.i(577120),c=a.i(206749),d=a.i(764558),e=a.i(153468);let f=a=>{let c,d,f=(0,b.c)(2),{children:g}=a,[h,i]=(0,e.useState)(!0);return f[0]===Symbol.for("react.memo_cache_sentinel")?(c=()=>(i(!0),()=>i(!1)),d=[],f[0]=c,f[1]=d):(c=f[0],d=f[1]),(0,e.useLayoutEffect)(c,d),h?g:null};a.s(["UnmountWhenHidden",0,a=>{let e,g=(0,b.c)(3),{children:h}=a,{bfcacheId:i}=(0,d.useRouter)();return g[0]!==i||g[1]!==h?(e=(0,c.jsx)(f,{children:h},i),g[0]=i,g[1]=h,g[2]=e):e=g[2],e}])}];
+
+//# sourceMappingURL=0s42_%40payloadcms_next_dist_adapters_UnmountWhenHidden_index_0ggk6dduk332p.js.map

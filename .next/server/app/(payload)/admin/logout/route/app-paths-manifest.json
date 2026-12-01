@@ -1,0 +1,3 @@
+{
+  "/(payload)/admin/logout/route": "app/(payload)/admin/logout/route.js"
+}

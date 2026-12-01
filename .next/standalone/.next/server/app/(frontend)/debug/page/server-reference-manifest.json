@@ -1,0 +1,25 @@
+{
+  "node": {
+    "00654eb7ce93cb85f292e7308bedd7fa5f3bd854c0": {
+      "workers": {
+        "app/(frontend)/debug/page": {
+          "moduleId": 659489,
+          "async": true
+        }
+      },
+      "exportedName": "forceImport",
+      "filename": "src/app/(frontend)/debug/actions.ts"
+    },
+    "00e9a108afda7f96f67b52dae62d17a9421e6cd930": {
+      "workers": {
+        "app/(frontend)/debug/page": {
+          "moduleId": 659489,
+          "async": true
+        }
+      },
+      "exportedName": "checkNow",
+      "filename": "src/app/(frontend)/debug/actions.ts"
+    }
+  },
+  "edge": {}
+}

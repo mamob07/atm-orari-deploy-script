@@ -1,0 +1,3 @@
+{
+  "/(frontend)/dati/orari/[id]/route": "app/(frontend)/dati/orari/[id]/route.js"
+}

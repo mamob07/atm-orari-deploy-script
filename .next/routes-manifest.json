@@ -1,0 +1,253 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "Accept-CH",
+          "value": "Sec-CH-Prefers-Color-Scheme"
+        },
+        {
+          "key": "Vary",
+          "value": "Sec-CH-Prefers-Color-Scheme"
+        },
+        {
+          "key": "Critical-CH",
+          "value": "Sec-CH-Prefers-Color-Scheme"
+        },
+        {
+          "key": "X-Powered-By",
+          "value": "Next.js, Payload"
+        }
+      ],
+      "source": "/:path*",
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    }
+  ],
+  "onMatchHeaders": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/.figma/make/[asset]",
+      "regex": "^/\\.figma/make/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPasset": "nxtPasset"
+      },
+      "namedRegex": "^/\\.figma/make/(?<nxtPasset>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/.well-known/oauth-protected-resource/[[...path]]",
+      "regex": "^/\\.well\\-known/oauth\\-protected\\-resource(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPpath": "nxtPpath"
+      },
+      "namedRegex": "^/\\.well\\-known/oauth\\-protected\\-resource(?:/(?<nxtPpath>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/admin/[[...segments]]",
+      "regex": "^/admin(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPsegments": "nxtPsegments"
+      },
+      "namedRegex": "^/admin(?:/(?<nxtPsegments>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/api/[...slug]",
+      "regex": "^/api/(.+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/api/(?<nxtPslug>.+?)(?:/)?$"
+    },
+    {
+      "page": "/arrivi/[id]",
+      "regex": "^/arrivi/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/arrivi/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/dati/orari/[id]",
+      "regex": "^/dati/orari/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/dati/orari/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/fermate/[id]",
+      "regex": "^/fermate/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/fermate/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/linee/[id]",
+      "regex": "^/linee/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/linee/(?<nxtPid>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/accedi",
+      "regex": "^/accedi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/accedi(?:/)?$"
+    },
+    {
+      "page": "/account",
+      "regex": "^/account(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/account(?:/)?$"
+    },
+    {
+      "page": "/account/preferiti",
+      "regex": "^/account/preferiti(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/account/preferiti(?:/)?$"
+    },
+    {
+      "page": "/account/sessione",
+      "regex": "^/account/sessione(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/account/sessione(?:/)?$"
+    },
+    {
+      "page": "/admin/logout",
+      "regex": "^/admin/logout(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/logout(?:/)?$"
+    },
+    {
+      "page": "/api/graphql",
+      "regex": "^/api/graphql(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/graphql(?:/)?$"
+    },
+    {
+      "page": "/api/graphql-playground",
+      "regex": "^/api/graphql\\-playground(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/graphql\\-playground(?:/)?$"
+    },
+    {
+      "page": "/api/health",
+      "regex": "^/api/health(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/health(?:/)?$"
+    },
+    {
+      "page": "/auth/accedi",
+      "regex": "^/auth/accedi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/accedi(?:/)?$"
+    },
+    {
+      "page": "/auth/esci",
+      "regex": "^/auth/esci(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/esci(?:/)?$"
+    },
+    {
+      "page": "/auth/registrati",
+      "regex": "^/auth/registrati(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/registrati(?:/)?$"
+    },
+    {
+      "page": "/cerca",
+      "regex": "^/cerca(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/cerca(?:/)?$"
+    },
+    {
+      "page": "/dati/fermate",
+      "regex": "^/dati/fermate(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dati/fermate(?:/)?$"
+    },
+    {
+      "page": "/dati/linee",
+      "regex": "^/dati/linee(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dati/linee(?:/)?$"
+    },
+    {
+      "page": "/debug",
+      "regex": "^/debug(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/debug(?:/)?$"
+    },
+    {
+      "page": "/linee",
+      "regex": "^/linee(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/linee(?:/)?$"
+    },
+    {
+      "page": "/preferiti",
+      "regex": "^/preferiti(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/preferiti(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

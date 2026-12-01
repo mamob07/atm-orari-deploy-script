@@ -1,0 +1,3 @@
+{
+  "/(frontend)/auth/registrati/route": "app/(frontend)/auth/registrati/route.js"
+}
