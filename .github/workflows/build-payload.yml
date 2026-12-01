@@ -47,7 +47,7 @@ jobs:
           DATABASE_URI: postgres://atm_user:ci_test_password@localhost:5432/atm_db?schema=public
 
       - name: Create initial migration
-        run: pnpm payload migrate:create --name init
+        run: pnpm payload migrate:create init
         env:
           DATABASE_URI: postgres://atm_user:ci_test_password@localhost:5432/atm_db?schema=public
 
