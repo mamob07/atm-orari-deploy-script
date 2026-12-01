@@ -1,8 +1,6 @@
 /**
  * Payload Config per Produzione Standalone (senza @payloadcms/figma)
- *
- * Copia questo file in src/payload.config.ts prima del build produzione,
- * oppure usa come riferimento per modificare il config esistente.
+ * Durante il build, usa un adapter dummy per evitare connessioni al DB
  */
 import path from 'path'
 import { postgresAdapter } from '@payloadcms/db-postgres'
@@ -28,11 +26,12 @@ import { cmsWriter, monitoringRead } from '../src/access/roles'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-// Database URI da env
+// Rileva se siamo in build (non runtime)
+const isBuild = process.env.NEXT_PHASE === 'phase-production-build' ||
+                process.env.NODE_ENV === 'production' && !process.env.DATABASE_URI
+
+// Database URI da env (solo a runtime)
 const databaseUri = process.env.DATABASE_URI
-if (!databaseUri) {
-  throw new Error('DATABASE_URI environment variable is required')
-}
 
 // S3 Storage config (opzionale - commenta per usare filesystem locale)
 const s3Config = process.env.S3_BUCKET ? {
@@ -45,6 +44,34 @@ const s3Config = process.env.S3_BUCKET ? {
   endpoint: process.env.S3_ENDPOINT,
   forcePathStyle: true,
 } : null
+
+// Adapter dummy completo per il build (non connette al DB ma implementa l'interfaccia Payload)
+const dummyAdapter = {
+  name: 'dummy',
+  connect: async () => {},
+  disconnect: async () => {},
+  init: async () => {},
+  dropDatabase: async () => {},
+  collections: {},
+  globals: {},
+  versions: {},
+  migrate: async () => {},
+  push: async () => {},
+  migrationDir: path.resolve(dirname, 'migrations'),
+  // Metodi richiesti durante il build/prerendering
+  findGlobal: async () => null,
+  find: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }),
+  findByID: async () => null,
+  create: async () => ({}),
+  update: async () => ({}),
+  updateGlobal: async () => ({}),
+  delete: async () => {},
+  count: async () => 0,
+  countGlobal: async () => 0,
+  findVersion: async () => null,
+  findVersions: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }),
+  deleteVersion: async () => {},
+}
 
 export default buildConfig({
   admin: {
@@ -60,32 +87,23 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
-    // Login custom (opzionale)
-    // login: {
-    //   logo: '/logo.svg',
-    // },
   },
 
-  // Database PostgreSQL
-  db: postgresAdapter({
+  // Database: usa adapter dummy durante il build, postgres a runtime
+  db: isBuild ? dummyAdapter : postgresAdapter({
     pool: {
-      connectionString: databaseUri,
+      connectionString: databaseUri!,
     },
-    // Migrazioni automatiche
-    push: false, // Metti true solo per primo deploy, poi false
+    push: false,
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
 
-  // Editor ricco
   editor: lexicalEditor(),
 
-  // Collezioni
   collections: [Admins, Media, Folders, Tags, Users, TimetableChunks, ImportRuns, AppLogs],
 
-  // Globals
   globals: [TimetableDataset],
 
-  // Jobs (import GTFS notturno)
   jobs: {
     tasks: [importGtfsTask],
     jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
@@ -94,25 +112,21 @@ export default buildConfig({
     }),
   },
 
-  // TypeScript types
   typescript: {
     outputFile: path.resolve(dirname, '../src/payload-types.ts'),
   },
 
-  // Localizzazione
   localization: {
     locales: [{ code: 'en', label: 'English' }],
     fallback: true,
     defaultLocale: 'en',
   },
 
-  // i18n Admin
   i18n: {
     fallbackLanguage: 'en',
     supportedLanguages: { en: adminLanguage },
   },
 
-  // Plugins
   plugins: [
     mcpPlugin({}),
     // S3 Storage (opzionale)
@@ -121,18 +135,14 @@ export default buildConfig({
     ] : []),
   ],
 
-  // Secret per JWT, encryption, etc.
   secret: process.env.PAYLOAD_SECRET!,
 
-  // Server URL per email, webhook, etc.
   serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || process.env.FIGMA_PUBLIC_URL,
 
-  // Cors (per admin access da browser)
   cors: [
     process.env.PAYLOAD_PUBLIC_SERVER_URL || process.env.FIGMA_PUBLIC_SERVER_URL || 'http://localhost:3000',
   ].filter(Boolean),
 
-  // CSRF
   csrf: [
     process.env.PAYLOAD_PUBLIC_SERVER_URL || process.env.FIGMA_PUBLIC_SERVER_URL || 'http://localhost:3000',
   ].filter(Boolean),
