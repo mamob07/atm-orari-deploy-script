@@ -67,7 +67,9 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add -f src/payload-types.ts .next/ public/
+          # Aggiungi solo file necessari: payload-types.ts, .next/standalone, .next/static, public/
+          # ESCLUDI .next/cache/ (file troppo grandi, non servono in produzione)
+          git add -f src/payload-types.ts .next/standalone/ .next/static/ public/
           git diff --staged --quiet || git commit -m "chore: generated payload types and build"
           git push
         env:
