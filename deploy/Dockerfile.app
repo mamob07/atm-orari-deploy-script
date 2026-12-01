@@ -40,9 +40,6 @@ ENV DATABASE_URI=${DATABASE_URI}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Installa dipendenze per config produzione (con versioni compatibili Payload 4.0.0-beta.11)
-RUN pnpm add @payloadcms/db-postgres@4.0.0-beta.11 pg @payloadcms/storage-s3@4.0.0-beta.11 @aws-sdk/client-s3
-
 # Scrive config produzione inline (per generate:types - richiede DB)
 RUN cat > ./src/payload.config.ts <<'PRODCONFIG'
 import path from 'path'
@@ -106,7 +103,7 @@ export default {
     },
     push: false,
     migrationDir: path.resolve(dirname, 'migrations'),
-  }),
+  },
 
   editor: lexicalEditor(),
 
@@ -140,7 +137,7 @@ export default {
   plugins: [
     mcpPlugin({}),
     ...(s3Config ? [s3Storage(s3Config)] : []),
-  ],
+  },
 
   secret: process.env.PAYLOAD_SECRET!,
 
@@ -157,7 +154,6 @@ export default {
 PRODCONFIG
 
 # Genera tipi Payload (usa config produzione che richiede DB)
-# Hardcode URI per evitare problemi di passaggio arg
 RUN DATABASE_URI="postgres://atm_user:Wiy3lXjdBOEYdJzICZ8rCnwjR%2B56Je5rzf25ohVaCds%3D@postgres:5432/atm_db?schema=public" pnpm payload generate:types
 
 # Build Next.js con output standalone (config build inline - no DB)
@@ -313,7 +309,7 @@ export default {
     },
     push: false,
     migrationDir: path.resolve(dirname, 'migrations'),
-  }),
+  },
 
   editor: lexicalEditor(),
 
@@ -347,7 +343,7 @@ export default {
   plugins: [
     mcpPlugin({}),
     ...(s3Config ? [s3Storage(s3Config)] : []),
-  },
+  ],
 
   secret: process.env.PAYLOAD_SECRET!,
 
@@ -374,4 +370,8 @@ ENV HOSTNAME="0.0.0.0"
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:3001/api/health || exit 1
 
-CMD ["node", "server.js"]
+CMD ["node", "server.js"]</think>
+<tool_call>
+<function=Bash>
+<parameter=command>
+cd "C:\Users\matte\Downloads\Orari ATM in Tempo Reale" && git add deploy/Dockerfile.app && git commit -m "Fix: Remove pnpm add from builder stage to avoid version conflicts" && git push origin main
