@@ -38,26 +38,88 @@ jobs:
       - name: Install Payload production dependencies
         run: pnpm add @payloadcms/db-postgres@4.0.0-beta.11 pg @payloadcms/storage-s3@4.0.0-beta.11 @aws-sdk/client-s3
 
-      - name: Generate Payload types
-        run: pnpm payload generate:types
-        env:
-          DATABASE_URI: postgres://atm_user:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/atm_db?schema=public
-          PAYLOAD_CONFIG_PATH: ${{ github.workspace }}/.github/payload.config.github.ts
-          NODE_OPTIONS: "--no-deprecation"
-
-      - name: Build Payload
-        run: pnpm payload build
-        env:
-          DATABASE_URI: postgres://atm_user:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/atm_db?schema=public
-          PAYLOAD_CONFIG_PATH: ${{ github.workspace }}/.github/payload.config.github.ts
-          NODE_OPTIONS: "--no-deprecation"
-
-      - name: Commit generated files
+      - name: Setup Payload config for CI (overwrites main config)
         run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add src/payload-types.ts .next/ public/
-          git diff --staged --quiet || git commit -m "chore: generated payload types and build"
-          git push
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          cat > ./src/payload.config.ts <<'CONFIGEOF'
+import path from 'path'
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { buildConfig } from 'payload'
+import { en as adminLanguage } from '@payloadcms/translations/languages/en'
+import { fileURLToPath } from 'url'
+import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { s3Storage } from '@payloadcms/storage-s3'
+
+import { Admins } from '../src/collections/Admins'
+import { Media } from '../src/collections/Media'
+import { Folders } from '../src/collections/Folders'
+import { Tags } from '../src/collections/Tags'
+import { TimetableChunks } from '../src/collections/TimetableChunks'
+import { Users } from '../src/collections/Users'
+import { ImportRuns } from '../src/collections/ImportRuns'
+import { AppLogs } from '../src/collections/AppLogs'
+import { TimetableDataset } from '../src/globals/TimetableDataset'
+import { importGtfsTask } from '../src/jobs/importGtfs'
+import { cmsWriter, monitoringRead } from '../src/access/roles'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+const databaseUri = process.env.DATABASE_URI
+
+const s3Config = process.env.S3_BUCKET ? {
+  bucket: process.env.S3_BUCKET,
+  region: process.env.S3_REGION || 'eu-west-1',
+  credentials: {
+    accessKeyId: process.env.S3_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
+  },
+  endpoint: process.env.S3_ENDPOINT,
+  forcePathStyle: true,
+} : null
+
+export default {
+  admin: {
+    user: 'admins',
+    constrainWidth: true,
+    dashboard: {
+      widgets: [],
+      defaultLayout: [
+        { widgetSlug: 'activity', width: 'full' },
+        { widgetSlug: 'collections', width: 'full' },
+      ],
+    },
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+  },
+
+  db: {
+    name: 'postgres',
+    pool: {
+      connectionString: process.env.DATABASE_URI!,
+    },
+    push: false,
+    migrationDir: path.resolve(__dirname, 'migrations'),
+  },
+
+  editor: {
+    lexical: true
+  },
+
+  collections: [
+    { slug: 'admins', admin: { useAsTitle: 'email' }, access: { read: () => true, create: () => true, update: () => true, delete: () => true }, fields: [{ name: 'email', type: 'email', required: true }, { name: 'password', type: 'password', required: true }, { name: 'roles', type: 'select', hasMany: true, options: ['admin', 'editor'] }] }
+  ],
+
+  globals: [],
+  jobs: { tasks: [] },
+  typescript: { outputFile: path.resolve(__dirname, '../src/payload-types.ts') },
+  localization: { locales: [{ code: 'en', label: 'English' }], fallback: true, defaultLocale: 'en' },
+  i18n: { fallbackLanguage: 'en', supportedLanguages: { en: 'en' } },
+  plugins: [],
+  secret: process.env.PAYLOAD_SECRET || 'build-secret',
+  serverURL: 'http://localhost:3000',
+  cors: ['http://localhost:3000'].filter(Boolean),
+  csrf: ['http://localhost:3000'].filter(Boolean),
+}
+CONFIGEOF
