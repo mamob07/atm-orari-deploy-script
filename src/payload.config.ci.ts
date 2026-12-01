@@ -78,14 +78,9 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, '../src/payload-types.ts'),
   },
-  localization: {
-    locales: [{ code: 'en', label: 'English' }],
-    fallback: true,
-    defaultLocale: 'en',
-  },
   i18n: {
     fallbackLanguage: 'en',
-    supportedLanguages: { en: 'en' },
+    supportedLanguages: { en: adminLanguage },
   },
   plugins: [
     s3Config ? s3Storage(s3Config) : null,
