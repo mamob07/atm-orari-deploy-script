@@ -114,4 +114,4 @@ export default buildConfig({
   csrf: [
     process.env.PAYLOAD_PUBLIC_SERVER_URL || process.env.FIGMA_PUBLIC_SERVER_URL || 'http://localhost:3000',
   ].filter(Boolean),
-}
+})
