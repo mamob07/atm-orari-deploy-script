@@ -165,4 +165,4 @@ export default {
   cors: ['http://localhost:3000'].filter(Boolean),
 
   csrf: ['http://localhost:3000'].filter(Boolean),
-});
+};
