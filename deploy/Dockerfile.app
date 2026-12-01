@@ -1,75 +1,70 @@
 # ============================================================
 # Dockerfile per Next.js + Payload CMS (standalone output)
+# USA ARTIFACT PRE-BUILT DA GITHUB ACTIONS
 # ============================================================
-FROM node:26-alpine AS base
+FROM node:22-alpine AS base
 
+# Installa dipendenze sistema necessarie
 RUN apk add --no-cache \
     libc6-compat \
     python3 \
     make \
-    g++
-
-RUN npm install -g corepack && corepack enable pnpm && corepack prepare pnpm@10 --activate
+    g++ \
+    && corepack enable pnpm
 
 WORKDIR /app
 
 # ============================================================
-# STAGE 1: Install dependencies
+# STAGE 1: Install SOLO dipendenze produzione
 # ============================================================
 FROM base AS deps
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY .figma/ .figma/
 
-RUN pnpm install --frozen-lockfile --prod=false
-RUN pnpm add @payloadcms/db-postgres@4.0.0-beta.11 pg @payloadcms/storage-s3@4.0.0-beta.11 @aws-sdk/client-s3
-
-# ============================================================
-# STAGE 2: Generate Payload types & build
-# ============================================================
-FROM base AS builder
-
-ARG DATABASE_URI
-ENV DATABASE_URI=${DATABASE_URI}
-
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-
-# Usa LO STESSO config (produzione con postgresAdapter) per ENTRAMBI i step
-COPY deploy/payload.config.production.ts ./src/payload.config.ts
-
-# 1. Genera tipi (richiede DB)
-RUN DATABASE_URI="postgres://atm_user:Wiy3lXjdBOEYdJzICZ8rCnwjR%2B56Je5rzf25ohVaCds%3D@postgres:5432/atm_db?schema=public" pnpm payload generate:types
-
-# 2. Build usa LO STESSO config (postgresAdapter) - richiede DB raggiungibile
-ENV NEXT_TELEMETRY_DISABLED=1
-RUN DATABASE_URI="postgres://atm_user:Wiy3lXjdBOEYdJzICZ8rCnwjR%2B56Je5rzf25ohVaCds%3D@postgres:5432/atm_db?schema=public" pnpm run build
+# Installa solo dipendenze produzione (più veloce, niente devDependencies)
+RUN pnpm install --frozen-lockfile --prod
 
 # ============================================================
-# STAGE 3: Production runner
+# STAGE 2: Runner - copia artifact pre-built
 # ============================================================
 FROM base AS runner
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Crea utente non-root
 RUN addgroup --system --gid 1001 nodejs \
     && adduser --system --uid 1001 nextjs
 
 WORKDIR /app
 
-COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# Copia node_modules di produzione
+COPY --from=deps --chown=nextjs:nodejs /app/node_modules ./node_modules
 
-COPY deploy/payload.config.production.ts ./src/payload.config.ts
+# Copia artifact PRE-BUILT da GitHub Actions (generati in CI con DB access)
+# Questi file vengono generati dal workflow build-payload.yml e committati
+COPY --chown=nextjs:nodejs .next/standalone ./
+COPY --chown=nextjs:nodejs .next/static ./.next/static
+COPY --chown=nextjs:nodejs public ./public
+
+# Copia config Payload e tipi TypeScript necessari a runtime
+COPY --chown=nextjs:nodejs src/payload.config.ts ./src/payload.config.ts
+COPY --chown=nextjs:nodejs src/payload-types.ts ./src/payload-types.ts
+COPY --chown=nextjs:nodejs src/collections ./src/collections
+COPY --chown=nextjs:nodejs src/globals ./src/globals
+COPY --chown=nextjs:nodejs src/lib ./src/lib
+COPY --chown=nextjs:nodejs src/components ./src/components
+COPY --chown=nextjs:nodejs src/app ./src/app
 
 USER nextjs
-EXPOSE 3001
-ENV PORT=3001
+
+EXPOSE 3000
+
+ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
+# Healthcheck endpoint
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3001/api/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1
 
 CMD ["node", "server.js"]

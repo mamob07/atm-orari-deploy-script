@@ -42,7 +42,7 @@ services:
 
       # Next.js
       NODE_ENV: production
-      PORT: 3001
+      PORT: 3000
       NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
 
       # ATM Proxy - ESTERNO (già in funzione su VPS)
@@ -53,14 +53,14 @@ services:
       FIGMA_SITE_NAME: "Orari ATM in Tempo Reale"
       FIGMA_SITE_DESCRIPTION: "Orari e arrivi in tempo reale per ATM Milano"
     expose:
-      - "3001"
+      - "3000"
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - atm-network
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3001/api/health"]
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
