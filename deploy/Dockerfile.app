@@ -49,6 +49,9 @@ RUN DATABASE_URI="postgres://atm_user:Wiy3lXjdBOEYdJzICZ8rCnwjR%2B56Je5rzf25ohVa
 # Sovrascrive config per build (dummy adapter, no DB)
 COPY deploy/payload.config.build.ts ./src/payload.config.ts
 
+# Debug: verifica config copiato
+RUN echo "=== VERIFICA BUILD CONFIG ===" && cat ./src/payload.config.ts
+
 # Build Next.js con output standalone (dummy adapter, no DB)
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm run build
