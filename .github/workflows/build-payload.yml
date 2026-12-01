@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      FIGMA_EID: ${{ vars.FIGMA_EID || secrets.FIGMA_EID }}
     services:
       postgres:
         image: postgres:16-alpine
