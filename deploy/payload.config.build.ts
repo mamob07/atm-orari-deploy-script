@@ -44,13 +44,23 @@ const dummyAdapter = {
   disconnect: async () => {},
   init: async () => {},
   dropDatabase: async () => {},
-  collections: {},
+  collections: {
+    admins: {
+      slug: 'admins',
+      admin: { useAsTitle: 'email' },
+      access: { read: () => true, create: () => true, update: () => true, delete: () => true },
+      fields: [
+        { name: 'email', type: 'email', required: true },
+        { name: 'password', type: 'password', required: true },
+        { name: 'roles', type: 'select', hasMany: true, options: ['admin', 'editor'] }
+      ]
+    }
+  },
   globals: {},
   versions: {},
   migrate: async () => {},
   push: async () => {},
   migrationDir: path.resolve(dirname, 'migrations'),
-  // Metodi richiesti durante il build/prerendering
   findGlobal: async () => null,
   find: async () => ({ docs: [], totalDocs: 0, limit: 0, totalPages: 0, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }),
   findByID: async () => null,
@@ -65,9 +75,9 @@ const dummyAdapter = {
   deleteVersion: async () => {},
 }
 
-export default buildConfig({
+export default {
   admin: {
-    user: Admins.slug,
+    user: 'admins',
     constrainWidth: true,
     dashboard: {
       widgets: [],
@@ -88,7 +98,18 @@ export default buildConfig({
     disconnect: async () => {},
     init: async () => {},
     dropDatabase: async () => {},
-    collections: {},
+    collections: {
+      admins: {
+        slug: 'admins',
+        admin: { useAsTitle: 'email' },
+        access: { read: () => true, create: () => true, update: () => true, delete: () => true },
+        fields: [
+          { name: 'email', type: 'email', required: true },
+          { name: 'password', type: 'password', required: true },
+          { name: 'roles', type: 'select', hasMany: true, options: ['admin', 'editor'] }
+        ]
+      }
+    },
     globals: {},
     versions: {},
     migrate: async () => {},
@@ -108,7 +129,9 @@ export default buildConfig({
     deleteVersion: async () => {},
   },
 
-  editor: lexicalEditor(),
+  editor: {
+    lexical: true
+  },
 
   collections: [], // Nessuna collezione durante il build
 
