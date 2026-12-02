@@ -2,28 +2,8 @@ version: '3.8'
 
 services:
   # ============================================================
-  # DATABASE: PostgreSQL per Payload CMS
-  # ============================================================
-  postgres:
-    image: postgres:16-alpine
-    container_name: atm-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-atm_db}
-      POSTGRES_USER: ${POSTGRES_USER:-atm_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-atm_user} -d ${POSTGRES_DB:-atm_db}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - atm-network
-
-  # ============================================================
   # PAYLOAD CMS + NEXT.JS (single container, @payloadcms/next)
+  # PostgreSQL esterno: sure-db-1 su rete sure_sure_net
   # ============================================================
   app:
     build:
@@ -32,8 +12,8 @@ services:
     container_name: atm-app
     restart: unless-stopped
     environment:
-      # Database
-      DATABASE_URI: postgres://${POSTGRES_USER:-atm_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-atm_db}?schema=public
+      # Database (PostgreSQL esterno: sure-db-1 su rete sure_sure_net)
+      DATABASE_URI: postgres://${POSTGRES_USER:-atm_user}:${POSTGRES_PASSWORD}@sure-db-1:5432/${POSTGRES_DB:-atm_db}?schema=public
 
       # Payload
       PAYLOAD_SECRET: ${PAYLOAD_SECRET}
@@ -54,11 +34,9 @@ services:
       FIGMA_SITE_DESCRIPTION: "Orari e arrivi in tempo reale per ATM Milano"
     ports:
       - "3001:3001"
-    depends_on:
-      postgres:
-        condition: service_healthy
     networks:
       - atm-network
+      - sure_sure_net
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:3001/api/health"]
       interval: 30s
@@ -69,6 +47,7 @@ services:
 networks:
   atm-network:
     driver: bridge
+  sure_sure_net:
+    external: true
 
-volumes:
-  postgres_data:
+volumes: {}
